@@ -1,6 +1,12 @@
 # CricketMap
 
+[![Built with Rust](https://img.shields.io/badge/built_with-Rust-b7410e?logo=rust&logoColor=white)](https://www.rust-lang.org) [![1,243 IPL matches](https://img.shields.io/badge/IPL_matches-1%2C243-ff8a1f)](https://cricsheet.org/downloads/) [![Data from Cricsheet](https://img.shields.io/badge/data-Cricsheet-2f7fd6)](https://cricsheet.org) [![Live scores from Sportmonks](https://img.shields.io/badge/live_scores-Sportmonks-27b3d6)](#live-matches)
+
 Replay any IPL match ball by ball, with live analytics, in one Rust program. It opens on Sunrisers Hyderabad v Royal Challengers Bengaluru, 15 April 2024: 287 plays 262.
+
+![SRH defend 118 against MI, replayed ball by ball](docs/srh-vs-mi.gif)
+
+*SRH defend 118 against Mumbai Indians. Also: [SRH v RCB, 287 plays 262](docs/srh-vs-rcb.gif).*
 
 ## Run it
 
