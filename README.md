@@ -8,6 +8,8 @@ Replay any IPL match ball by ball, with live analytics, in one Rust program. It 
 
 *SRH defend 118 against Mumbai Indians. Also: [SRH v RCB, 287 plays 262](docs/srh-vs-rcb.gif).*
 
+**[Open CricketMap](https://abhinavmaram.github.io/cricket-map/)** in your browser, with nothing to install. To follow live matches, run it yourself.
+
 ## Run it
 
 You need a current [Rust](https://rustup.rs) (built with 1.100), and `curl` for the first download.
@@ -21,6 +23,7 @@ Open <http://localhost:8017>. The first run downloads about 5 MB of match data. 
 | Command | Does |
 | --- | --- |
 | `cargo run --release -- serve --port 9000` | use another port |
+| `cargo run --release -- site` | save the replays as a website that needs no server |
 | `cargo run --release -- live` | list or follow live matches (needs a Sportmonks token) |
 | `cargo run --release -- simulate` | follow a past match as if it were live |
 | `cargo run --release -- fetch` | get the latest matches |
@@ -45,6 +48,10 @@ Nothing on screen uses a later ball. A test cuts a match short and checks that t
 Each IPL side has its own colours. Where two sides look too alike, in normal or colour-blind vision, one of them wears its second colour: Punjab turn silver against Bengaluru, for example. Other teams get a neutral amber and blue.
 
 The badges are drawn for this project. They are not the official logos, which belong to the franchises. To use your own files, make a `logos` folder here and name each file by team code, such as `logos/SRH.png` or `logos/RCB.svg`, then reload. Git ignores the folder.
+
+## Website
+
+Every push to `main` runs the tests, downloads the latest Cricsheet data, and publishes the replays on GitHub Pages (`.github/workflows/deploy.yml`). To pick up new matches without a push, run **Deploy** from the Actions tab. The website has past matches only: live matches need the program running, and a private token.
 
 ## Live matches
 

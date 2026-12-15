@@ -35,15 +35,38 @@ impl App {
                 file(FONT, include_bytes!("../web/fonts/BarlowCondensed-SemiBold.ttf"))
             }
             "/bold.ttf" => file(FONT, include_bytes!("../web/fonts/BarlowCondensed-Bold.ttf")),
-            "/api/matches" => (200, JSON, self.list()),
-            "/api/logos" => (200, JSON, json!(logos()).to_string().into_bytes()),
-            "/api/live" => (200, JSON, self.follow(query)),
+            "/api/matches.json" => (200, JSON, self.list()),
+            "/api/logos.json" => (200, JSON, json!(logos()).to_string().into_bytes()),
+            "/api/live.json" => (200, JSON, self.follow(query)),
             path => logo(path).or_else(|| self.replay(path)).unwrap_or((
                 404,
                 JSON,
                 br#"{"error":"not found"}"#.to_vec(),
             )),
         }
+    }
+
+    /// Saves every answer as a file, for a web host that cannot run this program.
+    /// Returns the number of matches.
+    pub fn save(&self, folder: &Path) -> Result<usize> {
+        let pages = ["app.js", "teams.js", "style.css", "medium.ttf", "semibold.ttf", "bold.ttf"];
+        let data = ["api/matches.json", "api/logos.json", "api/live.json"];
+        let logos = logos().into_values().map(|name| format!("logos/{name}"));
+        let matches = self.matches.iter().map(|m| format!("api/match/{}.json", m.id));
+        let files = pages.into_iter().chain(data).map(String::from).chain(logos).chain(matches);
+
+        std::fs::create_dir_all(folder)?;
+        std::fs::write(folder.join("index.html"), self.respond("/").2)?;
+        for file in files {
+            let (status, _, body) = self.respond(&format!("/{file}"));
+            if status != 200 {
+                return Err(format!("could not make {file}").into());
+            }
+            let path = folder.join(file);
+            std::fs::create_dir_all(path.parent().expect("inside the folder"))?;
+            std::fs::write(path, body)?;
+        }
+        Ok(self.matches.len())
     }
 
     /// `v` is the version the page already has.
@@ -56,7 +79,7 @@ impl App {
     }
 
     fn replay(&self, path: &str) -> Option<Page> {
-        let id = path.strip_prefix("/api/match/")?;
+        let id = path.strip_prefix("/api/match/")?.strip_suffix(".json")?;
         let i = self.matches.iter().position(|m| m.id == id)?;
         let replay = replay::build(&self.matches[i], self.pars[i], &self.model);
         Some((200, JSON, serde_json::to_vec(&replay).expect("a replay is plain data")))
@@ -144,10 +167,17 @@ mod tests {
             live: None,
         };
         assert_eq!(app.respond("/?x=1").0, 200);
-        assert_eq!(app.respond("/api/match/1").0, 200);
-        assert_eq!(app.respond("/api/match/nope").0, 404);
-        assert_eq!(app.respond("/api/live?v=junk").2, br#"{"on":false}"#);
+        assert_eq!(app.respond("/api/match/1.json").0, 200);
+        assert_eq!(app.respond("/api/match/nope.json").0, 404);
+        assert_eq!(app.respond("/api/live.json?v=junk").2, br#"{"on":false}"#);
         assert_eq!(app.respond("/../Cargo.toml").0, 404);
         assert_eq!(app.respond("/logos/../Cargo.toml").0, 404);
+
+        let folder = std::env::temp_dir().join(format!("cricket-map-{}", std::process::id()));
+        assert_eq!(app.save(&folder).unwrap(), 1);
+        let saved = std::fs::read(folder.join("api/match/1.json")).unwrap();
+        assert_eq!(saved, app.respond("/api/match/1.json").2);
+        assert!(folder.join("index.html").exists());
+        std::fs::remove_dir_all(folder).unwrap();
     }
 }

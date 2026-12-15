@@ -28,7 +28,11 @@
 
 - **Approved:** build live mode against a simulated feed first; connect a real provider once there is an account.
 - A server thread polls a `Feed` and rebuilds the whole replay each time, so scorer corrections need no special case. Adding only new balls was rejected for that reason.
-- The page polls `/api/live`; the replay is sent only when its version changes.
+- The page polls `/api/live.json`; the replay is sent only when its version changes.
 - The API key belongs on the server. Feed errors are never shown or logged in full, because an address can contain the key.
 - A simulation uses the model that has not seen its result. A real feed should use `model/live.json`.
 - **Provider:** Sportmonks, chosen by the user. Ball order comes from their ball number, not their id: their demo match lists the two innings interleaved. Only T20s are accepted.
+
+## Website (added later)
+
+- GitHub Pages cannot run the server, so `site` saves every answer the server would give as a file. The page is the same in both places; addresses are relative, and data files end in `.json` so that the host compresses them.

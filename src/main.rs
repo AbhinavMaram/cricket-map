@@ -27,6 +27,7 @@ const USAGE: &str = "cricket-map [command]
   live ID [--port N] follow one of them; --file PATH reads a saved answer instead
   simulate [ID] [--every SECONDS] [--port N]
                      show a past match as if it were live (default: SRH v RCB, a ball every 5 s)
+  site [FOLDER]      save the replays as a website that needs no server (default: site)
   fetch              download the latest IPL data from Cricsheet
   train [--test]     fit the win-chance models; --test also scores the held-out seasons
   check              replay every match and compare with the recorded result";
@@ -61,6 +62,8 @@ fn run() -> Result<()> {
             let options = Options::read(rest, &["--port", "--every", "ID"])?;
             serve(options.port, Follow::Simulation { id: options.id, every: options.every })
         }
+        ["site"] => save_site("site"),
+        ["site", folder] if !folder.starts_with('-') => save_site(folder),
         ["fetch"] => fetch(),
         ["train"] => train_model(false),
         ["train", "--test"] => train_model(true),
@@ -154,6 +157,18 @@ fn list_live() -> Result<()> {
     } else {
         println!("{}\n\nFollow one with: cricket-map live ID", lines.join("\n"));
     }
+    Ok(())
+}
+
+fn save_site(folder: &str) -> Result<()> {
+    if !Path::new(MODEL).exists() {
+        train_model(false)?;
+    }
+    let matches = load()?;
+    let pars = state::par_scores(&matches);
+    let model = WinModel::load(Path::new(MODEL))?;
+    let saved = server::App { matches, pars, model, live: None }.save(Path::new(folder))?;
+    println!("Saved {saved} matches in {folder}");
     Ok(())
 }
 

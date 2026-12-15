@@ -306,7 +306,7 @@ async function open(id, at = 0) {
   watching = false;
   const turn = ++loading;
   let next;
-  try { next = await getJson('api/match/' + encodeURIComponent(id)) }
+  try { next = await getJson(`api/match/${encodeURIComponent(id)}.json`) }
   catch { if (turn === loading) fail('That match could not be loaded. Check that CricketMap is still running, then reload.'); return }
   if (turn !== loading) return; // another match was picked meanwhile
   player = tab = null;
@@ -353,7 +353,7 @@ function watch() {
 
 async function pollLive() {
   try {
-    const news = await getJson('api/live' + (live?.replay ? '?v=' + live.version : ''));
+    const news = await getJson('api/live.json' + (live?.replay ? '?v=' + live.version : ''));
     if (!news.on) { live = null; return drawLive() }
     const old = live?.replay;
     live = { ...news, replay: news.replay ?? old ?? null };
@@ -408,7 +408,7 @@ function fillPicker(one, two, id) {
 }
 
 async function start() {
-  try { [list, logos] = await Promise.all([getJson('api/matches'), getJson('api/logos')]) }
+  try { [list, logos] = await Promise.all([getJson('api/matches.json'), getJson('api/logos.json')]) }
   catch { return fail('The match list could not be loaded. Check that CricketMap is still running, then reload.') }
   const [id, at] = location.hash.slice(1).split('/');
   await pollLive();
