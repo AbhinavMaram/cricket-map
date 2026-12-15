@@ -1,0 +1,147 @@
+@font-face { font-family: Barlow; font-weight: 500; src: url(medium.ttf) }
+@font-face { font-family: Barlow; font-weight: 600; src: url(semibold.ttf) }
+@font-face { font-family: Barlow; font-weight: 700; src: url(bold.ttf) }
+
+:root {
+  color-scheme: dark;
+  --ground: #16211c;
+  --line: #2c3a33;
+  --plate: #0a100d;
+  --ink: #ece6d2;
+  --soft: #a3b0a5;
+  /* Bats first, then chases. Set for each match from teams.js, with the ink that reads on them. */
+  --side-0: #d98a00;
+  --side-1: #3d8fe0;
+  --on-0: var(--plate);
+  --on-1: var(--plate);
+}
+* { box-sizing: border-box; margin: 0 }
+[hidden] { display: none !important }
+body { background: var(--ground); color: var(--ink); font: 500 17px/1.35 Barlow, "Arial Narrow", sans-serif; padding: 0 clamp(12px, 2vw, 32px) 76px }
+h1 { font-size: 26px; font-weight: 700 }
+h2 { font-size: 19px; font-weight: 600; display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px }
+small { color: var(--soft); font-size: 15px; font-weight: 500 }
+a { color: inherit }
+button, select { font: inherit; color: var(--ink); background: var(--plate); border: 1px solid var(--line); border-radius: 4px; padding: 5px 10px; min-height: 34px }
+button { cursor: pointer }
+button:hover, select:hover { border-color: var(--soft) }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px }
+
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; padding: 12px 0; border-bottom: 1px solid var(--line) }
+#picker { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
+#about { color: var(--soft); margin-left: auto; font-size: 16px }
+#problem { padding: 40px 0; font-size: 20px }
+
+#live-bar { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line) }
+#live::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; border: 2px solid currentColor; margin-right: 7px }
+#live[aria-pressed=true] { background: var(--ink); color: var(--plate); font-weight: 700 }
+#live[aria-pressed=true]::before { background: currentColor }
+button:disabled { opacity: .45; cursor: default }
+
+/* The scoreboard: numbers on plates, as at the ground. */
+#board { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 20px; padding: 16px 0 12px }
+.side { display: flex; align-items: center; gap: 12px }
+.side b { font-size: 32px; font-weight: 700; border-left: 6px solid var(--side); padding-left: 10px; line-height: 1 }
+.side small { font-size: 17px }
+#side-1 { flex-direction: row-reverse }
+#side-1 b { border-left: 0; border-right: 6px solid var(--side); padding: 0 10px 0 0 }
+#side-0, #map-0, .s0 { --side: var(--side-0); --on: var(--on-0) }
+#side-1, #map-1, .s1 { --side: var(--side-1); --on: var(--on-1) }
+.badge { flex: none; width: 50px; height: 58px }
+.badge svg, .badge img { display: block; width: 100%; height: 100%; object-fit: contain }
+.badge text { font: 700 15px Barlow, "Arial Narrow", sans-serif }
+.plates { display: flex; gap: 3px }
+.plates i { font: 700 46px/1 Barlow, "Arial Narrow", sans-serif; background: var(--plate); border-radius: 3px; min-width: 32px; padding: 5px 3px 7px; text-align: center }
+.plates i.gap { background: none; min-width: 14px; padding-inline: 0; color: var(--soft) }
+#situation { text-align: center; font-size: 21px; font-weight: 600; max-width: 22ch; text-wrap: balance }
+
+#latest { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; min-height: 52px; padding: 8px 0; border-block: 1px solid var(--line) }
+#latest b { font-weight: 600; font-size: 20px }
+#latest-who { color: var(--soft) }
+#latest-impact { font-weight: 600; white-space: nowrap }
+
+#columns { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(320px, 1fr); gap: 0 36px }
+#columns section { padding: 16px 0 }
+#columns section + section { border-top: 1px solid var(--line) }
+
+/* Ball map. One column per over, first ball at the bottom. */
+.map { display: grid; grid-template-columns: repeat(var(--overs), minmax(0, 1fr)); gap: 2px; align-items: end; border-bottom: 0; margin-bottom: 14px }
+.map .over { display: flex; flex-direction: column-reverse; gap: 2px }
+.map .foot { color: var(--soft); text-align: center; font-size: 14px; font-variant-numeric: tabular-nums; line-height: 1.5 }
+.map .foot b { display: block; color: var(--ink); font-size: 16px; font-weight: 600; line-height: 1.1 }
+.ball { display: grid; place-items: center; height: 19px; font-size: 14px; font-weight: 600; line-height: 1; border-radius: 2px; background: color-mix(in srgb, var(--side) var(--mix, 12%), var(--ground)); color: var(--ink) }
+.map .ball { cursor: pointer }
+.ball.empty { background: none; box-shadow: inset 0 0 0 1px var(--line); cursor: default }
+.ball.low { --mix: 36% }
+.ball.four { background: var(--side); color: var(--on) }
+.ball.six { background: color-mix(in srgb, var(--side) 50%, #fff); color: var(--plate) }
+.ball.out { background: var(--ink); color: var(--plate); font-weight: 700 }
+.ball.now { outline: 2px solid var(--ink); outline-offset: 1px }
+#latest-mark { width: 34px; height: 34px; font-size: 21px; border-radius: 3px }
+
+.chart { display: block; width: 100%; height: 170px; overflow: visible }
+#momentum { height: 100px }
+#runs { height: 190px }
+.chart text { fill: var(--soft); font: 500 14px Barlow, "Arial Narrow", sans-serif; font-variant-numeric: tabular-nums }
+.grid { stroke: var(--line); stroke-width: 1 }
+.cross { stroke: var(--soft); stroke-width: 1 }
+.trace { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round }
+.fill-0 { fill: var(--side-0) } .fill-1 { fill: var(--side-1) }
+.stroke-0 { stroke: var(--side-0) } .stroke-1 { stroke: var(--side-1) }
+.wash { opacity: .2 }
+.wicket { fill: var(--ink); stroke: var(--ground); stroke-width: 2 }
+.dot { stroke: var(--ground); stroke-width: 2 }
+
+.pair { display: inline-flex; gap: 16px; font-size: 17px }
+.key::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: var(--side); margin-right: 6px }
+
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums }
+th, td { padding: 4px 0 4px 12px; text-align: right; white-space: nowrap }
+th { color: var(--soft); font-weight: 500; font-size: 15px }
+th:first-child, td:first-child { text-align: left; padding-left: 0; white-space: normal; width: 99% }
+tbody tr + tr { border-top: 1px solid var(--line) }
+td small { display: block; line-height: 1.15 }
+td .score { font-weight: 700 }
+.name { background: none; border: 0; padding: 2px 0; min-height: 28px; text-align: left; font-weight: 600; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px }
+.name:hover { text-decoration-color: var(--ink) }
+#crease { min-height: 150px }
+
+#tabs { margin-left: auto; display: flex; gap: 4px }
+#tabs button, #card-close { font-size: 15px; min-height: 28px; padding: 2px 9px }
+#tabs button[aria-pressed=true] { background: var(--ink); color: var(--plate) }
+#card-close { margin-left: auto }
+#card { background: var(--plate); border: 0 !important; margin: 0 -14px; padding: 14px !important; border-radius: 4px }
+.facts { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-bottom: 10px }
+.facts div { color: var(--soft); font-size: 15px }
+.facts b { display: block; color: var(--ink); font-size: 26px; line-height: 1.1 }
+.strip { display: flex; flex-wrap: wrap; gap: 2px; margin-bottom: 12px }
+.strip .ball { min-width: 19px; padding: 0 2px }
+
+#controls { position: fixed; inset: auto 0 0; display: flex; align-items: center; gap: 8px; padding: 10px clamp(12px, 2vw, 32px); background: var(--plate); border-top: 1px solid var(--line) }
+#play { min-width: 74px; background: var(--ink); color: var(--plate); font-weight: 700 }
+#seek { flex: 1; min-width: 60px; accent-color: var(--ink) }
+#over { min-width: 92px; text-align: center; font-variant-numeric: tabular-nums }
+#credit { color: var(--soft); font-size: 15px; padding: 14px 0 }
+#tip { position: fixed; z-index: 5; pointer-events: none; max-width: 270px; background: var(--ink); color: var(--plate); padding: 7px 10px; border-radius: 4px; font-size: 16px; line-height: 1.25 }
+#tip b { display: block }
+
+@media (max-width: 960px) {
+  #columns { grid-template-columns: minmax(0, 1fr) }
+  #right { border-top: 1px solid var(--line) }
+  #about { margin-left: 0 }
+}
+@media (max-width: 720px) {
+  #board { grid-template-columns: 1fr 1fr; gap: 10px }
+  #situation { grid-column: 1 / -1; grid-row: 2; max-width: none }
+  .side { flex-wrap: wrap; gap: 4px 10px }
+  .side b { font-size: 24px }
+  .badge { width: 34px; height: 40px }
+  .plates i { font-size: 30px; min-width: 21px }
+  .plates i.gap { min-width: 10px }
+  h2 { flex-wrap: wrap; gap: 0 10px }
+  .map { gap: 1px }
+  .ball, .map .foot { font-size: 12px }
+  .map .foot b { font-size: 13px }
+  #back, #next { display: none }
+  #over { min-width: 64px }
+}

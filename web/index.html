@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CricketMap</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>CricketMap</h1>
+  <form id="picker">
+    <select id="team-1" aria-label="First team"></select>
+    <span>v</span>
+    <select id="team-2" aria-label="Second team"></select>
+    <select id="match" aria-label="Match"></select>
+  </form>
+  <p id="about"></p>
+</header>
+
+<div id="live-bar" hidden>
+  <button id="live" type="button">Live</button>
+  <p id="live-note" role="status"></p>
+</div>
+
+<p id="problem" role="alert" hidden></p>
+
+<main hidden>
+  <section id="board" aria-label="Score">
+    <div class="side" id="side-0"><span class="badge"></span><b></b><span class="plates"></span><small></small></div>
+    <p id="situation"></p>
+    <div class="side" id="side-1"><span class="badge"></span><b></b><span class="plates"></span><small></small></div>
+  </section>
+
+  <section id="latest" aria-label="Latest ball">
+    <span class="ball" id="latest-mark"></span>
+    <p><b id="latest-text"></b> <span id="latest-who"></span></p>
+    <p id="latest-impact"></p>
+  </section>
+
+  <div id="columns">
+    <div id="left">
+      <section>
+        <h2>Ball map <small>Every ball by over. Click one to go there.</small></h2>
+        <div class="map" id="map-0"></div>
+        <div class="map" id="map-1"></div>
+      </section>
+      <section>
+        <h2>Win chance <span class="pair" id="chance-now"></span></h2>
+        <svg class="chart" id="chance" role="img"></svg>
+      </section>
+      <section>
+        <h2>Momentum <small>Change in win chance over the last three overs</small></h2>
+        <svg class="chart" id="momentum" role="img"></svg>
+      </section>
+    </div>
+
+    <div id="right">
+      <section id="middle">
+        <h2>In the middle <small id="stand"></small></h2>
+        <table id="crease"></table>
+      </section>
+      <section id="card" hidden>
+        <h2><span id="card-name"></span> <button id="card-close" type="button" aria-label="Close player card">Close</button></h2>
+        <div id="card-body"></div>
+      </section>
+      <section>
+        <h2>Runs <span class="pair" id="runs-key"></span></h2>
+        <svg class="chart" id="runs" role="img"></svg>
+      </section>
+      <section>
+        <h2>Scorecard <span id="tabs"></span></h2>
+        <table id="scorecard"></table>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer id="controls" hidden>
+  <button id="play" type="button">Play</button>
+  <button id="back" type="button" aria-label="Previous ball">−1</button>
+  <button id="next" type="button" aria-label="Next ball">+1</button>
+  <input id="seek" type="range" min="0" step="1" aria-label="Ball">
+  <output id="over"></output>
+  <select id="speed" aria-label="Speed">
+    <option value="1">1×</option><option value="2">2×</option><option value="4">4×</option><option value="12">12×</option>
+  </select>
+</footer>
+
+<p id="credit">Ball-by-ball data: <a href="https://cricsheet.org/">Cricsheet</a>, <a href="https://opendatacommons.org/licenses/by/1-0/">ODC-By 1.0</a>. Win chance is this project's own model, not a betting price.</p>
+<div id="tip" hidden></div>
+<script src="teams.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
